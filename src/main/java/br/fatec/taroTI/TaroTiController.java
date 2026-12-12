@@ -30,18 +30,8 @@ public class TaroTiController {
     }
 
     @GetMapping("/maior")
-    public ModelAndView maior(
-            HttpServletRequest request,
-            @RequestParam(
-                    name="naipe",
-                    required=false
-            ) Integer naipe
-    ) {
-        if (naipe != null && (naipe < 0 || naipe > 4)) {
-            return erro(HttpStatus.BAD_REQUEST, "O naipe deve estar entre 0 e 4.");
-        }
-
-        return exibirCarta(leituraService.getLeituraMaior(naipe, request));
+    public ModelAndView maior(HttpServletRequest request) {
+        return exibirCarta(leituraService.getLeituraMaior(request));
     }
 
     @GetMapping("/carta")

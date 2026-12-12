@@ -55,8 +55,8 @@ public class LeituraService {
         return getCarta(getLeitura(null), request, false);
     }
 
-    public Carta getLeituraMaior(Integer naipe, HttpServletRequest request) {
-        return getCarta(getLeitura(naipe), request, true);
+    public Carta getLeituraMaior(HttpServletRequest request) {
+        return getCarta(getLeitura(0), request, true);
     }
 
     public Carta buscarCarta(Integer naipe, Integer valor, String sentido) {
