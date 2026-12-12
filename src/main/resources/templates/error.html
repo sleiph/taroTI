@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8" http-equiv="Content-Type">
   <meta name='viewport' content='width=device-width, initial-scale=1'>
 
-  <title>'404 - TaroTI</title>
+  <title th:text="${status != null ? status : 404} + ' - TaroTI'">404 - TaroTI</title>
 
   <link rel="icon" type="image/png" sizes="96x96" href="/icone.png">
   <link rel="stylesheet" href="estilos.css">
@@ -12,7 +12,7 @@
 <body>
 <main>
   <div class="header">
-    <h2>404 - carta não encontrada.</h2>
+    <h2 th:text="${(status != null ? status : 404) + ' - ' + (mensagem != null ? mensagem : 'Carta não encontrada.')}">404 - Carta não encontrada.</h2>
   </div>
 
   <div class="corpo">
