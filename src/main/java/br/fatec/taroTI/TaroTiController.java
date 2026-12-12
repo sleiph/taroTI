@@ -33,7 +33,7 @@ public class TaroTiController {
 
     @GetMapping("/maior")
     public ModelAndView maior(HttpServletRequest request) {
-        return exibirCarta(leituraService.getLeituraMaior(request));
+        return exibirCarta(leituraService.getLeituraMaiorDoDia(request));
     }
 
     @GetMapping("/carta")

@@ -23,6 +23,9 @@ import java.util.Random;
 @Service
 public class LeituraService {
 
+    private static final int QTD_CARTAS_MENORES = 14;
+    private static final int QTD_CARTAS_MAIORES = 22;
+
     @Autowired
     CartaRepo cartaRepositorio;
 
@@ -32,10 +35,6 @@ public class LeituraService {
         this.memoizationLeitura = CacheBuilder.newBuilder()
                 .expireAfterAccess(Duration.ofHours(24))
                 .build();
-    }
-
-    public Carta getCartaByValor(Integer valor, NaipeType naipe) {
-        return cartaRepositorio.findByValorAndNaipe(valor, naipe);
     }
 
     public List<CartaGridDTO> listarCartas() {
@@ -52,27 +51,11 @@ public class LeituraService {
                 .toList();
     }
 
-    public Leitura getLeitura(Integer naipe) {
-        Random random = new Random();
-
-        if (naipe == null)
-            naipe = random.nextInt(4) + 1;
-
-        int valor = getValor(random, naipe);
-        String sentido = (random.nextBoolean()) ? "cima" : "baixo";
-
-        return new Leitura(naipe, valor, sentido);
-    }
-
-    public Leitura getLeituraDireta(Integer naipe, Integer valor, String sentido) {
-        return new Leitura(naipe, valor, sentido);
-    }
-
     public Carta getLeituraDoDia(HttpServletRequest request) {
         return getCarta(getLeitura(null), request, false);
     }
 
-    public Carta getLeituraMaior(HttpServletRequest request) {
+    public Carta getLeituraMaiorDoDia(HttpServletRequest request) {
         return getCarta(getLeitura(0), request, true);
     }
 
@@ -80,13 +63,33 @@ public class LeituraService {
         return getCartaDoBanco(getLeituraDireta(naipe, valor, sentido));
     }
 
-    protected int getValor(Random random, int naipe) {
+    protected int getValorAleatorio(Random random, int naipe) {
         return (naipe > 0) ?
-                (random.nextInt(14) + 1) :
-                (random.nextInt(22));
+                (random.nextInt(QTD_CARTAS_MENORES) + 1) :
+                (random.nextInt(QTD_CARTAS_MAIORES));
     }
 
-    public Carta getCarta(Leitura leitura, HttpServletRequest request, boolean isMaior) {
+    private Leitura getLeitura(Integer naipe) {
+        Random random = new Random();
+
+        if (naipe == null)
+            naipe = random.nextInt(4) + 1;
+
+        int valor = getValorAleatorio(random, naipe);
+        String sentido = (random.nextBoolean()) ? "cima" : "baixo";
+
+        return new Leitura(naipe, valor, sentido);
+    }
+
+    private Carta getCartaByValor(Integer valor, NaipeType naipe) {
+        return cartaRepositorio.findByValorAndNaipe(valor, naipe);
+    }
+
+    private Leitura getLeituraDireta(Integer naipe, Integer valor, String sentido) {
+        return new Leitura(naipe, valor, sentido);
+    }
+
+    private Carta getCarta(Leitura leitura, HttpServletRequest request, boolean isMaior) {
 
         ChaveCacheDTO chaveCache = new ChaveCacheDTO(request.getSession().getId(), getDia(), isMaior);
 
@@ -103,11 +106,11 @@ public class LeituraService {
         return carta;
     }
 
-    public Carta getCartaDoBanco(Leitura leitura) {
-        NaipeType naipeType = NaipeType.getNaipePorValor(leitura.getNaipe());
-        Carta carta = getCartaByValor(leitura.getValor(), naipeType);
+    private Carta getCartaDoBanco(Leitura leitura) {
+        NaipeType naipeType = NaipeType.getNaipePorValor(leitura.naipe());
+        Carta carta = getCartaByValor(leitura.valor(), naipeType);
         if (carta != null)
-            carta.setSentido(leitura.getSentido());
+            carta.setSentido(leitura.sentido());
         return carta;
     }
 

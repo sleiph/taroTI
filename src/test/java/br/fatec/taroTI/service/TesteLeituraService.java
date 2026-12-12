@@ -36,7 +36,7 @@ class TesteLeituraService {
             autoCloseable.close();
     }
 
-    private static Stream<Arguments> testeGetValor() {
+    private static Stream<Arguments> testeGetValorAleatorio() {
 
         Random random = new Random();
         return Stream.of(
@@ -50,9 +50,9 @@ class TesteLeituraService {
 
     @ParameterizedTest
     @MethodSource
-    void testeGetValor(Random random, int naipe, Range<Integer> valoresAceitaveis) {
+    void testeGetValorAleatorio(Random random, int naipe, Range<Integer> valoresAceitaveis) {
         for (int i = 0; i<10; i++) {
-            int valorResult = spy.getValor(random, naipe);
+            int valorResult = spy.getValorAleatorio(random, naipe);
             Assertions.assertTrue(valoresAceitaveis.contains(valorResult));
         }
     }
