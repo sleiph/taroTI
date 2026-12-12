@@ -11,11 +11,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Random;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class LeituraService {
@@ -27,7 +27,7 @@ public class LeituraService {
 
     public LeituraService() {
         this.memoizationLeitura = CacheBuilder.newBuilder()
-                .expireAfterAccess(24, TimeUnit.HOURS)
+                .expireAfterAccess(Duration.ofHours(24))
                 .build();
     }
 
