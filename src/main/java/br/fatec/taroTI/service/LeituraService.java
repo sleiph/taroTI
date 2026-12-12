@@ -1,6 +1,7 @@
 package br.fatec.taroTI.service;
 
 import br.fatec.taroTI.dto.ChaveCacheDTO;
+import br.fatec.taroTI.dto.CartaGridDTO;
 import br.fatec.taroTI.dto.Leitura;
 import br.fatec.taroTI.modelos.Carta;
 import br.fatec.taroTI.modelos.NaipeType;
@@ -15,6 +16,8 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Random;
 
 @Service
@@ -33,6 +36,20 @@ public class LeituraService {
 
     public Carta getCartaByValor(Integer valor, NaipeType naipe) {
         return cartaRepositorio.findByValorAndNaipe(valor, naipe);
+    }
+
+    public List<CartaGridDTO> listarCartas() {
+        return cartaRepositorio.findAll().stream()
+                .sorted(Comparator
+                        .comparingInt((Carta carta) -> carta.getNaipe().getValor())
+                        .thenComparingInt(Carta::getValor))
+                .map(carta -> new CartaGridDTO(
+                        carta.toString(),
+                        carta.getNaipe().getCaminho() + "/" + String.format("%02d", carta.getValor()),
+                        carta.getNaipe().getValor(),
+                        carta.getValor()
+                ))
+                .toList();
     }
 
     public Leitura getLeitura(Integer naipe) {

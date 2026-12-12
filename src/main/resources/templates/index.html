@@ -2,29 +2,39 @@
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8" http-equiv="Content-Type">
-    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>TaroTI</title>
+    <title>TaroTI - Escolha uma carta</title>
 
     <link rel="icon" type="image/png" sizes="96x96" href="/icone.png">
-    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="/estilos.css">
 </head>
-<body class="pagina-leitura">
+<body class="pagina-inicial">
     <main>
         <div class="header">
             <h2>TaroTI</h2>
         </div>
 
-        <div class="corpo">
-            <div class="mensagem">
-                <p>Faça sua leitura clicando
-                    <a href="/leitura" th:href="@{leitura}">aqui</a>.
-                </p>
-                <p>Ou se você só liga pras arcanas maiores, clique
-                    <a href="/maior" th:href="@{maior}">aqui</a>.
-                </p>
+        <section class="selecao-cartas" aria-labelledby="titulo-cartas">
+            <h1 id="titulo-cartas">Escolha uma carta</h1>
+            <div class="cartas-grid">
+                <a class="carta-miniatura"
+                   th:each="carta : ${cartas}"
+                   th:href="@{/carta(naipe=${carta.naipe}, carta=${carta.valor}, sentido='cima')}"
+                   th:aria-label="${'Escolher ' + carta.nome}">
+                    <img th:src="@{'/img/' + ${carta.imagem} + '.png'}"
+                         th:alt="${carta.nome}"
+                         loading="lazy">
+                    <span th:text="${carta.nome}"></span>
+                </a>
             </div>
-        </div>
+            <p class="leitura-aleatoria">
+                Ou faça uma leitura aleatória <a th:href="@{/leitura}">aqui</a>.
+            </p>
+            <p class="leitura-aleatoria">
+                Ou se você só liga pras arcanas maiores, clique<a th:href="@{/maior}">aqui</a>.
+            </p>
+        </section>
     </main>
 </body>
 </html>

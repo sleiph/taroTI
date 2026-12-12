@@ -24,6 +24,7 @@ Enquanto eu atualizo tudo aqui, copiei as leituras das cartas do site [Tarotfarm
 ## Instruções
 
 - Clonar o projeto
+- Mudar a application.properties com usuario/senha do banco de dados
 - Baixar as dependências
 - Executar a config 'Launch'.
 
@@ -34,17 +35,15 @@ O servidor fica online na [porta 8090](http://localhost:8090), mas pode ser muda
 Spring Web | Spring Data | Maven | PostgreSQL | Thymeleaf
 
 ## Fazer:
+
 - Negócio
     * leituras mais complexas
-    * ler só uma carta por dia
-
+    * ler uma carta por dia, pra cada usuário é diferente
+    * quando clica em uma carta pode escolher se é pra cima ou reversa
 - Site
     * Trocar as imagens por svg
-    * Popular as páginas
-    
 - Arte
     * criar ilustrações relacionadas a programação
-
 - Testes
     * criar testes...
 

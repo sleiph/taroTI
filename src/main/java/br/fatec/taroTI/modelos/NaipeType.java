@@ -35,6 +35,10 @@ public enum NaipeType {
         return nome;
     }
 
+    public int getValor() {
+        return valor;
+    }
+
     public String getCaminho() {
         return caminho;
     }

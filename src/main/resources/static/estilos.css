@@ -49,6 +49,70 @@ main {
     color: white;
 }
 
+/* Seleção de cartas na página inicial */
+.pagina-inicial main {
+    width: min(94vw, 1440px);
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 1rem 0 3rem;
+}
+
+.pagina-inicial .header {
+    height: auto;
+    min-height: 3rem;
+    display: flex;
+    justify-content: center;
+}
+
+.selecao-cartas h1 {
+    margin: 1rem 0 1.5rem;
+    text-align: center;
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.cartas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 1rem;
+}
+
+.carta-miniatura {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #444;
+    border-radius: 0.5rem;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.carta-miniatura:hover,
+.carta-miniatura:focus-visible {
+    border-color: #d7bd79;
+    transform: translateY(-3px);
+}
+
+.carta-miniatura img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
+}
+
+.carta-miniatura span {
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.leitura-aleatoria {
+    margin-top: 2rem;
+    text-align: center;
+}
+
 /* Layout da página de leitura */
 .pagina-leitura main {
     width: 90vw;

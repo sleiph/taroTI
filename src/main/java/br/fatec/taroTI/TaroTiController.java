@@ -20,8 +20,10 @@ public class TaroTiController {
     }
 
     @GetMapping("/")
-    public String home() {
-        return "index";
+    public ModelAndView home() {
+        ModelAndView resposta = new ModelAndView("index", HttpStatus.OK);
+        resposta.addObject("cartas", leituraService.listarCartas());
+        return resposta;
     }
 
     @GetMapping("/leitura")
