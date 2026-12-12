@@ -12,11 +12,17 @@
 <body class="pagina-inicial">
     <main>
         <div class="header">
-            <h2>TaroTI</h2>
+            <h1>TaroTI</h1>
         </div>
 
         <section class="selecao-cartas" aria-labelledby="titulo-cartas">
-            <h1 id="titulo-cartas">Escolha uma carta</h1>
+            <h3 class="leitura-aleatoria">
+                Faça uma leitura aleatória <a th:href="@{/leitura}">aqui</a>.
+            </h3>
+            <h3 class="leitura-aleatoria">
+                Ou se você só liga pras arcanas maiores, clique <a th:href="@{/maior}">aqui</a>.
+            </h3>
+            <h1 id="titulo-cartas">Ou escolha uma carta</h1>
             <div class="cartas-grid">
                 <a class="carta-miniatura"
                    th:each="carta : ${cartas}"
@@ -28,12 +34,6 @@
                     <span th:text="${carta.nome}"></span>
                 </a>
             </div>
-            <p class="leitura-aleatoria">
-                Ou faça uma leitura aleatória <a th:href="@{/leitura}">aqui</a>.
-            </p>
-            <p class="leitura-aleatoria">
-                Ou se você só liga pras arcanas maiores, clique<a th:href="@{/maior}">aqui</a>.
-            </p>
         </section>
     </main>
 </body>

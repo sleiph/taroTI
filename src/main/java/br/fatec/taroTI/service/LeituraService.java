@@ -2,6 +2,7 @@ package br.fatec.taroTI.service;
 
 import br.fatec.taroTI.dto.ChaveCacheDTO;
 import br.fatec.taroTI.dto.CartaGridDTO;
+import br.fatec.taroTI.dto.CartaLeituraDTO;
 import br.fatec.taroTI.dto.Leitura;
 import br.fatec.taroTI.modelos.Carta;
 import br.fatec.taroTI.modelos.NaipeType;
@@ -30,7 +31,7 @@ public class LeituraService {
     @Autowired
     CartaRepo cartaRepositorio;
 
-    private final Cache<ChaveCacheDTO, Carta> memoizationLeitura;
+    private final Cache<ChaveCacheDTO, CartaLeituraDTO> memoizationLeitura;
 
     public LeituraService() {
         this.memoizationLeitura = CacheBuilder.newBuilder()
@@ -52,15 +53,15 @@ public class LeituraService {
                 .toList();
     }
 
-    public Carta getLeituraDoDia(HttpServletRequest request) {
+    public CartaLeituraDTO getLeituraDoDia(HttpServletRequest request) {
         return getCarta(() -> getLeitura(null), request, false);
     }
 
-    public Carta getLeituraMaiorDoDia(HttpServletRequest request) {
+    public CartaLeituraDTO getLeituraMaiorDoDia(HttpServletRequest request) {
         return getCarta(() -> getLeitura(0), request, true);
     }
 
-    public Carta buscarCarta(Integer naipe, Integer valor, String sentido) {
+    public CartaLeituraDTO buscarCarta(Integer naipe, Integer valor, String sentido) {
         return getCartaDoBanco(getLeituraDireta(naipe, valor, sentido));
     }
 
@@ -101,29 +102,27 @@ public class LeituraService {
         return new Leitura(naipe, valor, sentido);
     }
 
-    private Carta getCarta(Supplier<Leitura> sortearLeitura, HttpServletRequest request, boolean isMaior) {
+    private CartaLeituraDTO getCarta(Supplier<Leitura> sortearLeitura, HttpServletRequest request, boolean isMaior) {
 
         ChaveCacheDTO chaveCache = new ChaveCacheDTO(request.getSession().getId(), getDia(), isMaior);
 
-        Carta cartaCache = memoizationLeitura.getIfPresent(chaveCache);
+        CartaLeituraDTO leituraCache = memoizationLeitura.getIfPresent(chaveCache);
 
-        if (cartaCache != null)
-            return cartaCache;
+        if (leituraCache != null)
+            return leituraCache;
 
-        Carta carta = getCartaDoBanco(sortearLeitura.get());
+        CartaLeituraDTO leitura = getCartaDoBanco(sortearLeitura.get());
 
-        if (carta != null)
-            memoizationLeitura.put(chaveCache, carta);
+        if (leitura != null)
+            memoizationLeitura.put(chaveCache, leitura);
 
-        return carta;
+        return leitura;
     }
 
-    private Carta getCartaDoBanco(Leitura leitura) {
+    private CartaLeituraDTO getCartaDoBanco(Leitura leitura) {
         NaipeType naipeType = NaipeType.getNaipePorValor(leitura.naipe());
         Carta carta = getCartaByValor(leitura.valor(), naipeType);
-        if (carta != null)
-            carta.setSentido(leitura.sentido());
-        return carta;
+        return carta == null ? null : CartaLeituraDTO.from(carta, leitura.sentido());
     }
 
     protected LocalDateTime getDia() {

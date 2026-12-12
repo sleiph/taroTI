@@ -16,9 +16,8 @@ main {
 }
 
 .header {
-    height: 10vh;
-    display: inline-grid;
     align-items: center;
+    margin: 2rem 0 1.5rem;
 }
 
 .corpo {
@@ -66,7 +65,7 @@ main {
 }
 
 .selecao-cartas h1 {
-    margin: 1rem 0 1.5rem;
+    margin: 2rem 0 2rem;
     text-align: center;
     font-size: clamp(1.25rem, 3vw, 1.75rem);
 }
@@ -109,7 +108,7 @@ main {
 }
 
 .leitura-aleatoria {
-    margin-top: 2rem;
+    margin: 1rem 0 1rem;
     text-align: center;
 }
 
@@ -156,7 +155,7 @@ main {
     width: min(100%, 68ch);
     flex: 0 0 auto;
     margin-top: auto;
-    padding: 1rem 0 0;
+    padding: 1rem 0 1rem;
     text-align: center;
 }
 

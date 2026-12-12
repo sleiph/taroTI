@@ -1,7 +1,6 @@
 package br.fatec.taroTI;
 
 import br.fatec.taroTI.dto.CartaLeituraDTO;
-import br.fatec.taroTI.modelos.Carta;
 import br.fatec.taroTI.service.LeituraService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -71,12 +70,12 @@ public class TaroTiController {
         return resposta;
     }
 
-    private ModelAndView exibirCarta(Carta carta) {
-        if (carta == null)
+    private ModelAndView exibirCarta(CartaLeituraDTO leitura) {
+        if (leitura == null)
             return erro(HttpStatus.NOT_FOUND, "Carta não encontrada.");
 
         ModelAndView resposta = new ModelAndView("leitura", HttpStatus.OK);
-        resposta.addObject("leitura", CartaLeituraDTO.from(carta));
+        resposta.addObject("leitura", leitura);
         return resposta;
     }
 
