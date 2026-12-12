@@ -9,7 +9,7 @@ public class ChaveCacheDTO {
 
     private final LocalDateTime dia;
 
-    private boolean isMaior;
+    private final boolean isMaior;
 
     public ChaveCacheDTO(String session, LocalDateTime dia, boolean isMaior) {
         this.session = session;
@@ -22,7 +22,7 @@ public class ChaveCacheDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ChaveCacheDTO that = (ChaveCacheDTO) o;
-        return Objects.equals(session, that.session) && Objects.equals(dia, that.dia) && isMaior == isMaior;
+        return Objects.equals(session, that.session) && Objects.equals(dia, that.dia) && isMaior == that.isMaior;
     }
 
     @Override

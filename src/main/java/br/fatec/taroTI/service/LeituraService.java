@@ -7,7 +7,6 @@ import br.fatec.taroTI.modelos.NaipeType;
 import br.fatec.taroTI.repositorios.CartaRepo;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import io.micrometer.common.util.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -52,6 +51,18 @@ public class LeituraService {
         return new Leitura(naipe, valor, sentido);
     }
 
+    public Carta getLeituraDoDia(HttpServletRequest request) {
+        return getCarta(getLeitura(null), request, false);
+    }
+
+    public Carta getLeituraMaior(Integer naipe, HttpServletRequest request) {
+        return getCarta(getLeitura(naipe), request, true);
+    }
+
+    public Carta buscarCarta(Integer naipe, Integer valor, String sentido) {
+        return getCartaDoBanco(getLeituraDireta(naipe, valor, sentido));
+    }
+
     protected int getValor(Random random, int naipe) {
         return (naipe > 0) ?
                 (random.nextInt(14) + 1) :
@@ -69,7 +80,8 @@ public class LeituraService {
 
         Carta carta = getCartaDoBanco(leitura);
 
-        memoizationLeitura.put(chaveCache, carta);
+        if (carta != null)
+            memoizationLeitura.put(chaveCache, carta);
 
         return carta;
     }
@@ -77,7 +89,8 @@ public class LeituraService {
     public Carta getCartaDoBanco(Leitura leitura) {
         NaipeType naipeType = NaipeType.getNaipePorValor(leitura.getNaipe());
         Carta carta = getCartaByValor(leitura.getValor(), naipeType);
-        carta.setSentido(leitura.getSentido());
+        if (carta != null)
+            carta.setSentido(leitura.getSentido());
         return carta;
     }
 

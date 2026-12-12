@@ -50,4 +50,6 @@ Spring Web | Spring Data | Maven | PostgreSQL | Thymeleaf
 
 ## Licença
 
-[![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](http://unlicense.org/)
+[![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](UNLICENSE)
+
+Este projeto está dedicado ao domínio público conforme a [Unlicense](UNLICENSE).

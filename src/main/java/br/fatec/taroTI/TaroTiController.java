@@ -1,13 +1,10 @@
 package br.fatec.taroTI;
 
-import br.fatec.taroTI.dto.Leitura;
 import br.fatec.taroTI.modelos.Carta;
-
 import br.fatec.taroTI.service.LeituraService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,10 +13,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class TaroTiController {
 
-    Logger LOGGER = LoggerFactory.getLogger(TaroTiController.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(TaroTiController.class);
 
-    @Autowired
-    LeituraService leituraService;
+    private final LeituraService leituraService;
+
+    public TaroTiController(LeituraService leituraService) {
+        this.leituraService = leituraService;
+    }
 
     @GetMapping("/")
     public String home() {
@@ -27,25 +27,8 @@ public class TaroTiController {
     }
 
     @GetMapping("/leitura")
-    public String leitura(
-            HttpServletRequest request,
-            Model model
-    ) {
-
-        Leitura leitura = leituraService.getLeitura(null);
-
-        Carta myCarta = leituraService.getCarta(leitura, request, false);
-        if (myCarta == null) {
-            LOGGER.error("Carta não encontrada.");
-            return "leitura";
-        }
-
-        String caminho = myCarta.getNaipe().getCaminho() + "/" + String.format("%02d", myCarta.getValor());
-
-        model.addAttribute("carta", myCarta);
-        model.addAttribute("caminho", caminho);
-
-        return "leitura";
+    public String leitura(HttpServletRequest request, Model model) {
+        return exibirCarta(leituraService.getLeituraDoDia(request), model, "Carta não encontrada.");
     }
 
     @GetMapping("/maior")
@@ -58,25 +41,12 @@ public class TaroTiController {
             Model model
     ) {
 
-        Leitura leitura = leituraService.getLeitura(naipe);
-
-        Carta myCarta = leituraService.getCarta(leitura, request, true);
-        if (myCarta == null) {
-            LOGGER.error("Carta não encontrada: naipe={}", naipe);
-            return "leitura";
-        }
-
-        String caminho = myCarta.getNaipe().getCaminho() + "/" + String.format("%02d", myCarta.getValor());
-
-        model.addAttribute("carta", myCarta);
-        model.addAttribute("caminho", caminho);
-
-        return "leitura";
+        return exibirCarta(leituraService.getLeituraMaior(naipe, request), model,
+                "Carta não encontrada: naipe=" + naipe);
     }
 
     @GetMapping("/carta")
     public String carta(
-            HttpServletRequest request,
             @RequestParam(
                     name="naipe",
                     required=false,
@@ -95,19 +65,19 @@ public class TaroTiController {
             Model model
     ) {
 
-        Leitura leitura = leituraService.getLeituraDireta(naipe, carta, sentido);
+        return exibirCarta(leituraService.buscarCarta(naipe, carta, sentido), model,
+                "Carta não encontrada: naipe=" + naipe + ", carta=" + carta + ", sentido=" + sentido);
+    }
 
-        Carta myCarta = leituraService.getCartaDoBanco(leitura);
-        if (myCarta == null) {
-            LOGGER.error("Carta não encontrada: naipe={}, carta={}, sentido={}", naipe, carta, sentido);
+    private String exibirCarta(Carta carta, Model model, String mensagemErro) {
+        if (carta == null) {
+            LOGGER.error(mensagemErro);
             return "leitura";
         }
 
-        String caminho = myCarta.getNaipe().getCaminho() + "/" + String.format("%02d", myCarta.getValor());
-
-        model.addAttribute("carta", myCarta);
+        String caminho = carta.getNaipe().getCaminho() + "/" + String.format("%02d", carta.getValor());
+        model.addAttribute("carta", carta);
         model.addAttribute("caminho", caminho);
-
         return "leitura";
     }
 
