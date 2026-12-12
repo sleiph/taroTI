@@ -54,16 +54,12 @@ public class TaroTiController {
                     defaultValue="cima"
             ) String sentido
     ) {
-        if (naipe < 0 || naipe > 4) {
+        if (!leituraService.isNaipeValido(naipe))
             return erro(HttpStatus.BAD_REQUEST, "O naipe deve estar entre 0 e 4.");
-        }
 
-        int valorMaximo = naipe == 0 ? 21 : 14;
-        int valorMinimo = naipe == 0 ? 0 : 1;
-        if (carta < valorMinimo || carta > valorMaximo) {
+        if (!leituraService.isCartaValida(naipe, carta))
             return erro(HttpStatus.BAD_REQUEST,
                     "O valor da carta não é válido para o naipe informado.");
-        }
 
         return exibirCarta(leituraService.buscarCarta(naipe, carta, sentido));
     }

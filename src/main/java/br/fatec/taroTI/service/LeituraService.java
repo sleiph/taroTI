@@ -19,6 +19,7 @@ import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Supplier;
 
 @Service
 public class LeituraService {
@@ -52,15 +53,26 @@ public class LeituraService {
     }
 
     public Carta getLeituraDoDia(HttpServletRequest request) {
-        return getCarta(getLeitura(null), request, false);
+        return getCarta(() -> getLeitura(null), request, false);
     }
 
     public Carta getLeituraMaiorDoDia(HttpServletRequest request) {
-        return getCarta(getLeitura(0), request, true);
+        return getCarta(() -> getLeitura(0), request, true);
     }
 
     public Carta buscarCarta(Integer naipe, Integer valor, String sentido) {
         return getCartaDoBanco(getLeituraDireta(naipe, valor, sentido));
+    }
+
+    public boolean isNaipeValido(Integer naipe) {
+        return naipe >= 0 && naipe <= 4;
+    }
+
+    public boolean isCartaValida(Integer naipe, Integer carta) {
+        int valorMaximo = naipe == 0 ? QTD_CARTAS_MAIORES : QTD_CARTAS_MENORES;
+        int valorMinimo = naipe == 0 ? 0 : 1;
+
+        return carta >= valorMinimo && carta <= valorMaximo;
     }
 
     protected int getValorAleatorio(Random random, int naipe) {
@@ -89,7 +101,7 @@ public class LeituraService {
         return new Leitura(naipe, valor, sentido);
     }
 
-    private Carta getCarta(Leitura leitura, HttpServletRequest request, boolean isMaior) {
+    private Carta getCarta(Supplier<Leitura> sortearLeitura, HttpServletRequest request, boolean isMaior) {
 
         ChaveCacheDTO chaveCache = new ChaveCacheDTO(request.getSession().getId(), getDia(), isMaior);
 
@@ -98,7 +110,7 @@ public class LeituraService {
         if (cartaCache != null)
             return cartaCache;
 
-        Carta carta = getCartaDoBanco(leitura);
+        Carta carta = getCartaDoBanco(sortearLeitura.get());
 
         if (carta != null)
             memoizationLeitura.put(chaveCache, carta);
