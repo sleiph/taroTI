@@ -24,15 +24,18 @@
             </h3>
             <h1 id="titulo-cartas">Ou escolha uma carta</h1>
             <div class="cartas-grid">
-                <a class="carta-miniatura"
-                   th:each="carta : ${cartas}"
-                   th:href="@{/carta(naipe=${carta.naipe}, carta=${carta.valor}, sentido='cima')}"
-                   th:aria-label="${'Escolher ' + carta.nome}">
+                <article class="carta-miniatura" th:each="carta : ${cartas}">
                     <img th:src="@{'/img/' + ${carta.imagem} + '.png'}"
                          th:alt="${carta.nome}"
                          loading="lazy">
+                    <nav class="opcoes-sentido" th:aria-label="${'Escolher o sentido de ' + carta.nome}">
+                        <a th:href="@{/carta(naipe=${carta.naipe}, carta=${carta.valor}, sentido='cima')}"
+                           th:aria-label="${'Acessar ' + carta.nome + ' certa'}">↑ Certa</a>
+                        <a th:href="@{/carta(naipe=${carta.naipe}, carta=${carta.valor}, sentido='baixo')}"
+                           th:aria-label="${'Acessar ' + carta.nome + ' torta'}">↓ Torta</a>
+                    </nav>
                     <span th:text="${carta.nome}"></span>
-                </a>
+                </article>
             </div>
         </section>
     </main>
