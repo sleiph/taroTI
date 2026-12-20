@@ -9,8 +9,12 @@ import br.fatec.taroTI.modelos.NaipeType;
 import br.fatec.taroTI.repositorios.CartaRepo;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -20,6 +24,7 @@ import java.time.LocalTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 @Service
@@ -27,6 +32,8 @@ public class LeituraService {
 
     private static final int QTD_CARTAS_MENORES = 14;
     private static final int QTD_CARTAS_MAIORES = 22;
+    private static final String COOKIE_LEITOR = "taroti_leitor";
+    private static final Duration DURACAO_COOKIE_LEITOR = Duration.ofDays(30);
 
     @Autowired
     CartaRepo cartaRepositorio;
@@ -53,12 +60,12 @@ public class LeituraService {
                 .toList();
     }
 
-    public CartaLeituraDTO getLeituraDoDia(HttpServletRequest request) {
-        return getCarta(() -> getLeitura(null), request, false);
+    public CartaLeituraDTO getLeituraDoDia(HttpServletRequest request, HttpServletResponse response) {
+        return getCarta(() -> getLeitura(null), request, response, false);
     }
 
-    public CartaLeituraDTO getLeituraMaiorDoDia(HttpServletRequest request) {
-        return getCarta(() -> getLeitura(0), request, true);
+    public CartaLeituraDTO getLeituraMaiorDoDia(HttpServletRequest request, HttpServletResponse response) {
+        return getCarta(() -> getLeitura(0), request, response, true);
     }
 
     public CartaLeituraDTO buscarCarta(Integer naipe, Integer valor, String sentido) {
@@ -102,9 +109,9 @@ public class LeituraService {
         return new Leitura(naipe, valor, sentido);
     }
 
-    private CartaLeituraDTO getCarta(Supplier<Leitura> sortearLeitura, HttpServletRequest request, boolean isMaior) {
+    private CartaLeituraDTO getCarta(Supplier<Leitura> sortearLeitura, HttpServletRequest request, HttpServletResponse response, boolean isMaior) {
 
-        ChaveCacheDTO chaveCache = new ChaveCacheDTO(request.getSession().getId(), getDia(), isMaior);
+        ChaveCacheDTO chaveCache = new ChaveCacheDTO(getIdLeitor(request, response), getDia(), isMaior);
 
         CartaLeituraDTO leituraCache = memoizationLeitura.getIfPresent(chaveCache);
 
@@ -117,6 +124,38 @@ public class LeituraService {
             memoizationLeitura.put(chaveCache, leitura);
 
         return leitura;
+    }
+
+    private String getIdLeitor(HttpServletRequest request, HttpServletResponse response) {
+        Cookie[] cookies = request.getCookies();
+
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (COOKIE_LEITOR.equals(cookie.getName()) && isUuidValido(cookie.getValue()))
+                    return cookie.getValue();
+            }
+        }
+
+        String novoId = UUID.randomUUID().toString();
+
+        ResponseCookie cookie = ResponseCookie.from(COOKIE_LEITOR, novoId)
+                .path("/")
+                .maxAge(DURACAO_COOKIE_LEITOR)
+                .httpOnly(true)
+                .sameSite("Lax")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+        return novoId;
+    }
+
+    private boolean isUuidValido(String valor) {
+        try {
+            UUID.fromString(valor);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     private CartaLeituraDTO getCartaDoBanco(Leitura leitura) {

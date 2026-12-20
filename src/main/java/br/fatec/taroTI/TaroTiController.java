@@ -3,6 +3,7 @@ package br.fatec.taroTI;
 import br.fatec.taroTI.dto.CartaLeituraDTO;
 import br.fatec.taroTI.service.LeituraService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,13 +27,13 @@ public class TaroTiController {
     }
 
     @GetMapping("/leitura")
-    public ModelAndView leitura(HttpServletRequest request) {
-        return exibirCarta(leituraService.getLeituraDoDia(request));
+    public ModelAndView leitura(HttpServletRequest request, HttpServletResponse response) {
+        return exibirCarta(leituraService.getLeituraDoDia(request, response));
     }
 
     @GetMapping("/maior")
-    public ModelAndView maior(HttpServletRequest request) {
-        return exibirCarta(leituraService.getLeituraMaiorDoDia(request));
+    public ModelAndView maior(HttpServletRequest request, HttpServletResponse response) {
+        return exibirCarta(leituraService.getLeituraMaiorDoDia(request, response));
     }
 
     @GetMapping("/carta")
