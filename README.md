@@ -37,11 +37,14 @@ Spring Web | Spring Data | Maven | PostgreSQL | Thymeleaf
 ## Fazer:
 
 - Negócio
+    * leituras estão mesmo diárias?
     * leituras mais complexas
     * ler uma carta por dia, pra cada usuário é diferente
     * quando clica em uma carta pode escolher se é pra cima ou reversa
 - Site
     * Trocar as imagens por svg
+    * adicionar no título da carta na página de leitura, se ela está Invertida
+    * marcar o cookie taroti_leitor como Secure em produção.
 - Arte
     * criar ilustrações relacionadas a programação
 - Testes
