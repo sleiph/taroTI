@@ -6,9 +6,9 @@ import java.util.Map;
 public enum NaipeType {
 
     PAUS(1, "Paus", "paus", "Fogo", "Desenvolvimento"),
-    OUROS(2, "Ouros", "ouros", "Terra", "Dados"),
-    ESPADAS(3, "Espadas", "espadas", "Ar", "Análise"),
-    COPAS(4, "Copas", "copos", "Água", "Equipe"),
+    OUROS(2, "Ouros", "ouros", "Terra", "Dados/Infra"),
+    ESPADAS(3, "Espadas", "espadas", "Ar", "Análise/Testes"),
+    COPAS(4, "Copas", "copos", "Água", "Equipe/CI-CD"),
     MAIOR(0, "Arcana Maior", "maior", null, null);
 
     private final int valor;
