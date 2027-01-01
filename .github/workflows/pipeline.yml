@@ -1,0 +1,164 @@
+name: Pipeline
+
+on:
+  # Testa os PRs, seja qual for a branch de destino.
+  pull_request:
+  # O merge de um PR na main gera um push, que testa de novo e faz o deploy.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um deploy por vez, para dois merges seguidos não calcularem a mesma versão.
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: taroti
+          POSTGRES_USER: usuario
+          POSTGRES_PASSWORD: senha
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U usuario -d taroti"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # traz as tags, usadas para calcular a versão
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Cada merge na main sobe o último número: 1.0.1, 1.0.2...
+      # Para subir o major ou o minor, mude a <version> do pom.xml.
+      - name: Definir a versão
+        id: versao
+        if: github.event_name == 'push'
+        run: |
+          # Se este commit já tem tag (execução repetida), mantém a versão.
+          versao=$(git tag --points-at HEAD --list 'v*' | sort -V | tail -n1)
+          versao=${versao#v}
+          if [ -z "$versao" ]; then
+            pom=$(bash mvnw -q help:evaluate -Dexpression=project.version -DforceStdout)
+            pom=${pom%-SNAPSHOT}
+            serie=${pom%.*}
+            patch=${pom##*.}
+            ultimo=$(git tag --list "v$serie.*" | sed "s/^v$serie\.//" | grep -E '^[0-9]+$' | sort -n | tail -n1)
+            if [ "${ultimo:-0}" -gt "$patch" ]; then patch=$ultimo; fi
+            versao="$serie.$((patch + 1))"
+          fi
+          bash mvnw -B -q versions:set -DnewVersion="$versao" -DgenerateBackupPoms=false
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+
+      # "bash mvnw" porque o mvnw está no git sem permissão de execução.
+      - name: Testar e empacotar
+        run: bash mvnw -B verify
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/taroti
+          SPRING_DATASOURCE_USERNAME: usuario
+          SPRING_DATASOURCE_PASSWORD: senha
+
+      - name: Guardar o JAR para o deploy
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: target/taroTI-*.jar
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: testes
+    runs-on: ubuntu-latest
+    environment: producao
+    permissions:
+      contents: write # para criar a tag e o release
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: target
+
+      - name: Configurar o SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USUARIO: ${{ secrets.VPS_USUARIO }}
+          VPS_PORTA: ${{ vars.VPS_PORTA || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy)
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USUARIO
+            Port $VPS_PORTA
+            IdentityFile ~/.ssh/deploy
+            IdentitiesOnly yes
+          EOF
+
+      - name: Enviar o JAR
+        run: scp target/taroTI-*.jar vps:/root/projetos/taro/taroTI.jar.novo
+
+      - name: Trocar o JAR, reiniciar e verificar
+        run: |
+          ssh vps 'bash -s' <<'EOF'
+          set -euo pipefail
+          cd /root/projetos/taro
+
+          no_ar() {
+            for _ in $(seq 30); do
+              sleep 3
+              curl -fs -o /dev/null --max-time 5 http://127.0.0.1:8090/ && return 0
+            done
+            return 1
+          }
+
+          # O nome do JAR precisa ser o mesmo do ExecStart em taro.service.
+          cp -p taroTI-1.0.0.jar taroTI-1.0.0.jar.anterior
+          mv taroTI.jar.novo taroTI-1.0.0.jar
+          systemctl restart taro
+
+          if no_ar; then
+            echo "Deploy concluído."
+            exit 0
+          fi
+
+          echo "A versão nova não respondeu; voltando para a anterior."
+          echo "Detalhes no servidor: journalctl -u taro"
+          cp -p taroTI-1.0.0.jar.anterior taroTI-1.0.0.jar
+          systemctl restart taro
+          no_ar && echo "Versão anterior no ar." || echo "A versão anterior também não respondeu."
+          exit 1
+          EOF
+
+      # Só depois do deploy dar certo, para a tag indicar o que foi publicado.
+      - name: Registrar a versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.testes.outputs.versao }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
