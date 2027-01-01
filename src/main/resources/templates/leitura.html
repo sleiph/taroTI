@@ -20,6 +20,8 @@
             <img th:src="'img/' + ${leitura.imagem} + '.png'"
                  th:style="'transform:rotate(' + ${leitura.rotacao} + ');'" />
             <div class="mensagem">
+                <p th:if="${leitura.elemento != null}"
+                   th:text="|Elemento: ${leitura.elemento} · Tema: ${leitura.tema}|"></p>
                 <th:block th:utext="${leitura.descricao}"></th:block>
             </div>
         </div>

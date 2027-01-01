@@ -45,18 +45,12 @@ public enum NaipeType {
         return caminho;
     }
 
-    /**
-     * Property ainda não implementada
-     */
     public String getElemento() {
-        throw new UnsupportedOperationException();
+        return elemento;
     }
 
-    /**
-     * Property ainda não implementada
-     */
     public String getTema() {
-        throw new UnsupportedOperationException();
+        return tema;
     }
 
     public static NaipeType getNaipePorValor(Integer valor) {
